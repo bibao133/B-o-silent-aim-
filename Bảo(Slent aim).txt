@@ -1,21 +1,17 @@
--- 1. Khởi tạo thư viện giao diện (UI Library)
 local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
 local Window = OrionLib:MakeWindow({Name = "Bảo Menu", HidePremium = false, SaveConfig = true, ConfigFolder = "BaoConfig"})
 
--- 2. Tạo một Tab trong Menu
 local Tab = Window:MakeTab({
     Name = "Tính Năng",
     Icon = "rbxassetid://4483345998",
     PremiumOnly = false
 })
 
--- 3. Cấu hình biến trạng thái cho Silent Aim
 local SilentAimEnabled = false
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
 
--- 4. Tạo nút gạt (Toggle) tên "Bảo (Silent aim)" giống yêu cầu của bạn
 Tab:AddToggle({
     Name = "Bảo (Silent aim)",
     Default = false,
@@ -39,21 +35,18 @@ Tab:AddToggle({
     end    
 })
 
--- 5. Hàm tìm mục tiêu gần tâm chuột nhất (Cơ chế hoạt động của Aim Silent)
 local function GetClosestPlayer()
     local ClosestTarget = nil
     local MaxDistance = math.huge
 
     for _, Player in pairs(Players:GetPlayers()) do
         if Player ~= LocalPlayer and Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") and Player.Character:FindFirstChild("Humanoid") and Player.Character.Humanoid.Health > 0 then
-            -- Tính khoảng cách từ chuột đến vị trí đối thủ trên màn hình
             local Position, OnScreen = game:GetService("Workspace").CurrentCamera:WorldToViewportPoint(Player.Character.HumanoidRootPart.Position)
             if OnScreen then
                 local MousePosition = Vector2.new(Mouse.X, Mouse.Y)
                 local TargetPosition = Vector2.new(Position.X, Position.Y)
                 local Distance = (MousePosition - TargetPosition).Magnitude
                 
-                -- Chọn người chơi ở gần tâm chuột nhất
                 if Distance < MaxDistance then
                     ClosestTarget = Player.Character.HumanoidRootPart
                     MaxDistance = Distance
@@ -64,13 +57,11 @@ local function GetClosestPlayer()
     return ClosestTarget
 end
 
--- 6. Script can thiệp bẻ hướng đạn/chiêu thức về phía mục tiêu (Silent Aim Logic)
 local Namecall
 Namecall = hookmetamethod(game, "__namecall", function(Self, ...)
     local Args = {...}
     local Method = getnamecallmethod()
 
-    -- Nếu nút đang bật và người chơi đang bắn/gửi tọa độ chuột
     if SilentAimEnabled and (Method == "FindPartOnRayWithIgnoreList" or Method == "FindPartOnRay") then
         local Target = GetClosestPlayer()
         if Target then
