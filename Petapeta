@@ -1,0 +1,135 @@
+local UIS = game:GetService("UserInputService")
+local LP = game.Players.LocalPlayer
+local PlayerGui = LP:WaitForChild("PlayerGui")
+if PlayerGui:FindFirstChild("Ba9rESP") then PlayerGui.Ba9rESP:Destroy() end
+
+local Gui = Instance.new("ScreenGui", PlayerGui); Gui.Name = "Ba9rESP"
+local Main = Instance.new("Frame", Gui)
+Main.BackgroundColor3 = Color3.fromRGB(20,20,20); Main.Position = UDim2.new(0.5,-165,0.5,-140); Main.Size = UDim2.new(0,330,0,285)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,8)
+Instance.new("UIStroke", Main).Color = Color3.fromRGB(45,45,50)
+
+local Bar = Instance.new("Frame", Main); Bar.BackgroundTransparency = 1; Bar.Size = UDim2.new(1,0,0,35)
+local Title = Instance.new("TextLabel", Bar)
+Title.BackgroundTransparency = 1; Title.Position = UDim2.new(0,16,0,0); Title.Size = UDim2.new(0,200,1,0); Title.Font = "GothamMedium"
+Title.Text = "ba9r (PETAPETA - MultiColor)"; Title.TextColor3 = Color3.fromRGB(230,230,230); Title.TextSize = 14; Title.TextXAlignment = "Left"
+
+local OpenBtn = Instance.new("ImageButton", Gui)
+OpenBtn.Name = "OpenButton"; OpenBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35); OpenBtn.Position = UDim2.new(0, 10, 0, 10); OpenBtn.Size = UDim2.new(0, 35, 0, 35)
+OpenBtn.Image = "rbxassetid://73491161038025"; OpenBtn.Visible = false
+Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(1, 0)
+Instance.new("UIStroke", OpenBtn).Color = Color3.fromRGB(130, 80, 200)
+
+local MinBtn = Instance.new("ImageButton", Bar)
+MinBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 40); MinBtn.Position = UDim2.new(1, -35, 0, 5); MinBtn.Size = UDim2.new(0, 25, 0, 25)
+MinBtn.Image = "rbxassetid://73491161038025"
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(1, 0)
+
+local function ToggleMenu(state)
+    Main.Visible = state; OpenBtn.Visible = not state
+end
+MinBtn.MouseButton1Click:Connect(function() ToggleMenu(false) end)
+OpenBtn.MouseButton1Click:Connect(function() ToggleMenu(true) end)
+UIS.InputBegan:Connect(function(input, chat) if not chat and input.KeyCode == Enum.KeyCode.Insert then ToggleMenu(not Main.Visible) end end)
+
+local function MakeTog(title, y, cb)
+    local Lbl = Instance.new("TextLabel", Main)
+    Lbl.BackgroundTransparency = 1; Lbl.Position = UDim2.new(0,16,0,y); Lbl.Size = UDim2.new(0,180,0,20); Lbl.Font = "GothamBold"
+    Lbl.Text = title; Lbl.TextColor3 = Color3.fromRGB(255,255,255); Lbl.TextSize = 13; Lbl.TextXAlignment = "Left"
+    local Tog = Instance.new("TextButton", Main)
+    Tog.BackgroundColor3 = Color3.fromRGB(45,45,50); Tog.Position = UDim2.new(1,-65,0,y); Tog.Size = UDim2.new(0,45,0,20); Tog.Text = ""
+    Instance.new("UICorner", Tog).CornerRadius = UDim.new(1,0)
+    local Ball = Instance.new("Frame", Tog)
+    Ball.BackgroundColor3 = Color3.fromRGB(160,160,165); Ball.Position = UDim2.new(0,3,0.5,-7); Ball.Size = UDim2.new(0,14,0,14)
+    Instance.new("UICorner", Ball).CornerRadius = UDim.new(1,0)
+    local State = false
+    Tog.MouseButton1Click:Connect(function()
+        State = not State
+        Tog.BackgroundColor3 = State and Color3.fromRGB(130,80,200) or Color3.fromRGB(45,45,50)
+        Ball.Position = State and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)
+        cb(State)
+    end)
+end
+
+local SpeedOn, TargetSpeed = false, 28
+MakeTog("Speed Mods", 45, function(s) SpeedOn = s if not s and LP.Character then pcall(function() LP.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16 end) end end)
+
+local S_Bg = Instance.new("Frame", Main)
+S_Bg.BackgroundColor3 = Color3.fromRGB(45,45,50); S_Bg.Position = UDim2.new(0,16,0,85); S_Bg.Size = UDim2.new(0,220,0,4)
+Instance.new("UICorner", S_Bg).CornerRadius = UDim.new(0,2)
+local S_Btn = Instance.new("TextButton", S_Bg)
+S_Btn.BackgroundColor3 = Color3.fromRGB(255,255,255); S_Btn.Size = UDim2.new(0,12,0,12); S_Btn.Text = ""
+Instance.new("UICorner", S_Btn).CornerRadius = UDim.new(1,0)
+local Box = Instance.new("TextBox", Main)
+Box.BackgroundColor3 = Color3.fromRGB(30,30,35); Box.Position = UDim2.new(1,-65,0,73); Box.Size = UDim2.new(0,45,0,26); Box.Font = "GothamMedium"
+Box.Text = "28"; Box.TextColor3 = Color3.fromRGB(240,240,245); Box.TextSize = 13; Box.ClearTextOnFocus = false
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0,4)
+
+local function SetPos(spd)
+    S_Btn.Position = UDim2.new(math.clamp((spd-16)/284,0,1),-6,0.5,-6); Box.Text = tostring(math.floor(spd))
+end
+local drag = false
+S_Btn.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = true end end)
+UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
+UIS.InputChanged:Connect(function(i)
+    if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        TargetSpeed = math.floor(16 + (math.clamp((i.Position.X - S_Bg.AbsolutePosition.X) / S_Bg.AbsoluteSize.X,0,1) * 284))
+        SetPos(TargetSpeed)
+    end
+end)
+Box.FocusLost:Connect(function() local n = tonumber(Box.Text) if n then TargetSpeed = math.clamp(n,16,300) SetPos(TargetSpeed) else Box.Text = tostring(TargetSpeed) end end)
+SetPos(28)
+
+local MonOn, ItemOn, FastOpen = false, false, false
+MakeTog("Monster ESP (Quái Vật Đỏ)", 125, function(s) MonOn = s if not s then for _,v in pairs(workspace:GetDescendants()) do if v.Name == "PetaESP" then v:Destroy() end end end end)
+MakeTog("Vật Phẩm Qua Màn ESP", 175, function(s) ItemOn = s if not s then for _,v in pairs(workspace:GetDescendants()) do if v.Name == "ItemHL" then v:Destroy() end end end end)
+MakeTog("Instant Open (Mở Cửa Nhanh)", 225, function(s) FastOpen = s end)
+
+local function MakeHL(obj, col, hlName)
+    if not obj:FindFirstChild(hlName) then
+        local hl = Instance.new("Highlight", obj); hl.Name = hlName; hl.FillColor = col; hl.FillTransparency = 0.4; hl.OutlineColor = col; hl.OutlineTransparency = 0
+    end
+end
+
+task.spawn(function()
+    while true do task.wait(1)
+        if MonOn or ItemOn or FastOpen then
+            for _, v in pairs(workspace:GetDescendants()) do
+                if MonOn and v:IsA("Model") and (v.Name:lower():find("monster") or v.Name:lower():find("bot") or v:FindFirstChild("HumanoidRootPart")) and v.Name ~= LP.Name and not v:IsDescendantOf(LP.Character) then
+                    MakeHL(v, Color3.fromRGB(255,0,0), "PetaESP")
+                end
+                if ItemOn and (v:IsA("Model") or v:IsA("BasePart")) then
+                    local n = v.Name:lower()
+                    if not (n:find("coin") or n:find("money") or n:find("tien") or n:find("xu") or n:find("gold") or n:find("point") or n:find("ladder") or n:find("stair") or n:find("cauthang")) then
+                        if n:find("key") or n:find("llao") or n:find("card") then MakeHL(v, Color3.fromRGB(255,0,0), "ItemHL") -- Chìa khóa (Đỏ)
+                        elseif n:find("paper") or n:find("hint") or n:find("code") or n:find("matma") then MakeHL(v, Color3.fromRGB(0,100,255), "ItemHL") -- Mật mã (Xanh dương)
+                        elseif n:find("safe") or n:find("ket") then MakeHL(v, Color3.fromRGB(160,0,255), "ItemHL") -- Két (Tím)
+                        elseif n:find("chest") or n:find("ruong") or (n:find("box") and not n:find("ofuda")) then MakeHL(v, Color3.fromRGB(255,120,0), "ItemHL") -- Hộp/Rương (Cam)
+                        elseif n:find("lever") or n:find("valve") or n:find("canve") or n:find("nut") then MakeHL(v, Color3.fromRGB(0,255,0), "ItemHL") -- Cơ chế gạt (Xanh lá)
+                        elseif n:find("block") then MakeHL(v, Color3.fromRGB(255,255,255), "ItemHL") -- Khối block (Trắng)
+                        elseif n:find("mop") or n:find("snake") or n:find("sheep") or n:find("dragon") then MakeHL(v, Color3.fromRGB(140,80,40), "ItemHL") -- Tượng màn 7 (Nâu)
+                        elseif n:find("child") or n:find("piece") or n:find("wooden") then MakeHL(v, Color3.fromRGB(0,240,255), "ItemHL") -- Vật phẩm màn 8 (Xanh ngọc)
+                        elseif n:find("toolbox") or n:find("rope") or n:find("well") then MakeHL(v, Color3.fromRGB(255,0,180), "ItemHL") -- Giếng màn 9 (Hồng)
+                        
+                        -- CẬP NHẬT MÀU SẮC RIÊNG BIỆT CHO CÁC MỤC MỚI YÊU CẦU:
+                        elseif n:find("lighter") or n:find("quet") then MakeHL(v, Color3.fromRGB(255, 255, 0), "ItemHL") -- Ống quẹt/Bật lửa (Vàng Chanh)
+                        elseif n:find("tv") or n:find("tivi") or n:find("television") then MakeHL(v, Color3.fromRGB(0, 255, 200), "ItemHL") -- Tivi (Xanh lam sáng)
+                        elseif n:find("plate") or n:find("dia") then MakeHL(v, Color3.fromRGB(150, 255, 0), "ItemHL") -- Cái dĩa/Đĩa nhiệm vụ (Xanh đọt chuối)
+                        elseif n:find("doll") or n:find("bupbe") or n:find("head") or n:find("co") then MakeHL(v, Color3.fromRGB(255, 100, 150), "ItemHL") -- Búp bê & Đầu búp bê (Hồng Đậm)
+                        end
+                    end
+                end
+                if FastOpen and v:IsA("ProximityPrompt") then v.HoldDuration = 0 end
+            end
+        end
+    end
+end)
+
+task.spawn(function() 
+    while true do task.wait(0.1)
+        if SpeedOn and LP.Character then
+            local hum = LP.Character:FindFirstChildOfClass("Humanoid")
+            if hum and hum.WalkSpeed ~= TargetSpeed then hum.WalkSpeed = TargetSpeed end
+        end
+    end
+end)
